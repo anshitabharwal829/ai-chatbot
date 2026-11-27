@@ -1,6 +1,15 @@
 # Document Chat (local RAG chatbot)
 
-Ask questions about PDFs using models served by Ollama.
+Ask questions about your documents using models served by Ollama.
+
+## Features
+
+- Upload PDF, TXT and Markdown files; delete them from the sidebar
+- Search all documents or only the ones you pick
+- Streaming answers with the passages they came from
+- Follow-up questions and a calculator
+- Choose any chat model on your Ollama server
+- Download the conversation as Markdown
 
 ## Setup
 
@@ -12,7 +21,7 @@ The Ollama server needs `qwen2.5:14b` and `imcurie/bge-large-en-v1.5`.
 
 ## Run
 
-    python ingest.py              # index sample.pdf (or pass your own PDFs)
+    python ingest.py              # index sample.pdf (or pass your own files)
     streamlit run ui.py           # web UI at http://localhost:8501
     python app.py                 # terminal chat
     pytest                        # tests (no Ollama needed)
@@ -25,7 +34,7 @@ sent to Langfuse.
 | File | Purpose |
 |---|---|
 | `config.py` | Settings |
-| `ingest.py` | PDF to chunks to vector store |
+| `ingest.py` | Files to chunks to vector store |
 | `rag.py` | Retrieval and answering |
 | `agent.py` | LLM agent and prompt |
 | `tools.py` | Safe calculator |

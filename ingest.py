@@ -1,26 +1,38 @@
-"""Read a PDF, split it into chunks, embed them and store them in Chroma.
+"""Read a PDF, text or Markdown file, split it into chunks, embed them and store them in Chroma.
 
-Usage: python ingest.py [file.pdf ...]   (default: sample.pdf)
+Usage: python ingest.py [file.pdf notes.md ...]   (default: sample.pdf)
 """
 import hashlib
 import sys
 from pathlib import Path
 
 from langchain_community.document_loaders import PyPDFLoader
+from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 import config
 from rag import get_vectorstore
 
 
-def ingest_pdf(file_path, source_name=None, store=None):
-    """Index one PDF and return the number of chunks.
+SUPPORTED = (".pdf", ".txt", ".md")
+
+
+def load_pages(file_path, suffix):
+    if suffix not in SUPPORTED:
+        raise ValueError(f"Unsupported file type '{suffix}'. Use PDF, TXT or MD.")
+    if suffix == ".pdf":
+        return PyPDFLoader(str(file_path)).load()
+    return [Document(Path(file_path).read_text(encoding="utf-8-sig", errors="replace"))]
+
+
+def ingest_file(file_path, source_name=None, store=None):
+    """Index one file and return the number of chunks.
 
     Re-ingesting a file with the same name replaces its old chunks, so the
     store never fills up with duplicates.
     """
     source = source_name or Path(file_path).name
-    pages = PyPDFLoader(str(file_path)).load()
+    pages = load_pages(file_path, Path(source).suffix.lower())
 
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=config.CHUNK_SIZE, chunk_overlap=config.CHUNK_OVERLAP
@@ -47,4 +59,4 @@ def ingest_pdf(file_path, source_name=None, store=None):
 
 if __name__ == "__main__":
     for path in sys.argv[1:] or [str(config.BASE_DIR / "sample.pdf")]:
-        print(f"{Path(path).name}: {ingest_pdf(path)} chunks stored")
+        print(f"{Path(path).name}: {ingest_file(path)} chunks stored")

@@ -1,11 +1,12 @@
 """Terminal chat. For the web UI run: streamlit run ui.py"""
 from memory import get_memory
-from rag import stream_answer
+from rag import document_counts, source_label, stream_answer
 
 
 def main():
     memory = get_memory()
-    print("RAG chatbot (type 'exit' to quit, 'clear' to reset the conversation)")
+    last_docs = []
+    print("RAG chatbot (commands: docs, sources, clear, exit)")
 
     while True:
         try:
@@ -19,11 +20,19 @@ def main():
             memory.clear()
             print("Conversation cleared.")
             continue
+        if query.lower() == "docs":
+            for name, count in sorted(document_counts().items()):
+                print(f"  {name} ({count} chunks)")
+            continue
+        if query.lower() == "sources":
+            for label in dict.fromkeys(source_label(d) for d in last_docs):
+                print(f"  {label}")
+            continue
         if not query:
             continue
 
         try:
-            _, tokens = stream_answer(query, memory.messages)
+            last_docs, tokens = stream_answer(query, memory.messages)
             print("Bot: ", end="", flush=True)
             answer = ""
             for token in tokens:
